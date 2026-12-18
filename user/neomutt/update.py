@@ -1,1 +1,0 @@
-pkgver = self.pkgver.replace(".", "")

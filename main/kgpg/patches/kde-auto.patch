@@ -1,9 +1,0 @@
-https://bugs.kde.org/show_bug.cgi?id=373891
---
---- a/org.kde.kgpg.desktop
-+++ b/org.kde.kgpg.desktop
-@@ -219,3 +219,4 @@
- Name[zh_CN]=KGpg
- Name[zh_TW]=KGpg
- Categories=Qt;KDE;Utility;X-KDE-Utilities-PIM;
-+OnlyShowIn=KDE;

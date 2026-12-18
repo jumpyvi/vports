@@ -1,3 +1,0 @@
-type = scripted
-command = /usr/bin/install -d -m 0750 -o _soju -g _soju /run/soju
-depends-on: local.target

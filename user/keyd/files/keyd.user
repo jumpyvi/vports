@@ -1,3 +1,0 @@
-type = process
-command = /usr/bin/keyd-application-mapper
-depends-on: graphical.target

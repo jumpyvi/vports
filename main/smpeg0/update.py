@@ -1,2 +1,0 @@
-# legacy version
-ignore = True

@@ -1,1 +1,0 @@
-pkgname = "pytest_mock"

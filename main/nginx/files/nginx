@@ -1,4 +1,0 @@
-type = process
-command = /usr/lib/nginx.wrapper
-smooth-recovery = true
-depends-on: local.target

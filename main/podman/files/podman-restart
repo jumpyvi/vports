@@ -1,7 +1,0 @@
-type = scripted
-command = /usr/lib/podman-restart start
-stop-command = /usr/lib/podman-restart stop
-log-type = buffer
-depends-on: local.target
-depends-on: network.target
-after: podman

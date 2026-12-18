@@ -1,3 +1,0 @@
-type = scripted
-command = /usr/lib/cloud-init.wrapper modules --mode config
-depends-on: cloud-init

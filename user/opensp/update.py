@@ -1,2 +1,0 @@
-pkgname = "OpenSP"
-ignore = ["*pre*"]

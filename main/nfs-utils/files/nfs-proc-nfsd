@@ -1,3 +1,0 @@
-type = scripted
-command = /usr/lib/dinit-proc-fs-nfsd
-depends-on: early-fs-local.target

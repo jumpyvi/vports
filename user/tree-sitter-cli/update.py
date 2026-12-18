@@ -1,1 +1,0 @@
-pkgname = "tree-sitter"

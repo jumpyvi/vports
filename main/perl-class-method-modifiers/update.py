@@ -1,1 +1,0 @@
-pkgname = "Class-Method-Modifiers"

@@ -1,5 +1,0 @@
-type = process
-command = /usr/bin/lighttpd -D -f /etc/lighttpd/lighttpd.conf
-smooth-recovery = true
-depends-on: local.target
-depends-on: pre-network.target

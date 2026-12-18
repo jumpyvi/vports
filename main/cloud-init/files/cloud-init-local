@@ -1,4 +1,0 @@
-type = scripted
-command = /usr/lib/cloud-init.wrapper init --local
-depends-on: pre-local.target
-before: pre-network.target

@@ -1,1 +1,0 @@
-pkgname = "Role-Tiny"

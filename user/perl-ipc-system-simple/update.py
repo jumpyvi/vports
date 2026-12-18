@@ -1,1 +1,0 @@
-pkgname = "IPC-System-Simple"

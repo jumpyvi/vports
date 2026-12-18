@@ -1,3 +1,0 @@
-type = process
-command = /usr/lib/iiod.wrapper
-depends-on: local.target

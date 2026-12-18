@@ -1,4 +1,0 @@
-type = process
-command = /usr/bin/wluma
-log-type = buffer
-depends-on: graphical.target

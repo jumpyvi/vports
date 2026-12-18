@@ -1,4 +1,0 @@
-type = process
-command = /usr/bin/mpdris2-rs
-depends-on: dbus
-depends-on: mpd

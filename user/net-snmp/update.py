@@ -1,2 +1,0 @@
-# ignore prereleases
-ignore = ["*pre*"]

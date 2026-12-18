@@ -1,3 +1,0 @@
-type = process
-command = /usr/lib/podman-healthcheck
-after: podman

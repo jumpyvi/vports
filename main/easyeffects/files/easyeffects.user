@@ -1,4 +1,0 @@
-type = process
-command = /usr/bin/easyeffects --service-mode --hide-window
-depends-on: dbus
-depends-on: graphical.target

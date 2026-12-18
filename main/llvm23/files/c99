@@ -1,3 +1,0 @@
-#!/bin/sh
-
-exec /usr/lib/llvm23/bin/clang -std=c99 "$@"

@@ -1,3 +1,0 @@
-type = process
-command = /usr/bin/dockerd-rootless
-depends-on: dbus

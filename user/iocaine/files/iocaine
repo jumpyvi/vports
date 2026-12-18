@@ -1,8 +1,0 @@
-type = process
-command = /usr/bin/iocaine --config-path /etc/iocaine/config.kdl --config-path /etc/iocaine/config.d start
-working-dir = /var/lib/iocaine
-restart = on-failure
-smooth-recovery = true
-log-type = buffer
-run-as = _iocaine
-depends-on: local.target

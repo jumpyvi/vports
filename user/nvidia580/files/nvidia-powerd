@@ -1,3 +1,0 @@
-type = process
-command = /usr/bin/nvidia-powerd
-depends-on: local.target

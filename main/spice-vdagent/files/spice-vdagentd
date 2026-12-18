@@ -1,4 +1,0 @@
-type = process
-command = /usr/bin/spice-vdagentd -x
-depends-on = dbus
-smooth-recovery = true

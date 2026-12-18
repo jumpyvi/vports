@@ -1,7 +1,0 @@
-type = process
-command = /usr/bin/tcsd -f
-logfile = /var/log/tcsd.log
-run-as = tss
-smooth-recovery = true
-depends-on: pre-local.target
-before: local.target

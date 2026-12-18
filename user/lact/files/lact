@@ -1,4 +1,0 @@
-type = process
-command = /usr/bin/lact daemon
-log-type = buffer
-depends-on: local.target

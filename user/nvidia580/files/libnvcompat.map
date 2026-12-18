@@ -1,3 +1,0 @@
-pthread_mutex_lock __nvcompat_mutex_lock
-pthread_mutex_timedlock __nvcompat_mutex_timedlock
-pthread_mutex_trylock __nvcompat_mutex_trylock

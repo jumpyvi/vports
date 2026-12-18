@@ -1,5 +1,0 @@
-type = process
-command = /usr/bin/podman system service --time 0
-logfile = /var/log/podman.log
-depends-on: local.target
-depends-on: network.target

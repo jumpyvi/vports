@@ -1,2 +1,0 @@
-# git versioned
-ignore = True

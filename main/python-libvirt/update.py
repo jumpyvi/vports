@@ -1,1 +1,0 @@
-pkgname = "libvirt_python"
