@@ -92,6 +92,9 @@ jobs:
               cfg.write(f)
           EOF
 
+      - name: Bootstrap cbuild
+        run: python3.12 cbuild binary-bootstrap
+
       - name: Build packages
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
