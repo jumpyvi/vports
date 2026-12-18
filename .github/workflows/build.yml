@@ -81,10 +81,15 @@ jobs:
           printf '%s\n' "$KEY_DATA" > etc/keys/repo.rsa
           printf '%s\n' "$PUB_DATA" > etc/keys/repo.rsa.pub
           chmod 600 etc/keys/repo.rsa
-          cat >> etc/config.ini <<EOF
-
-          [signing]
-          key = repo.rsa
+          python3 - <<'EOF'
+          import configparser
+          cfg = configparser.ConfigParser()
+          cfg.read("etc/config.ini")
+          if not cfg.has_section("signing"):
+              cfg.add_section("signing")
+          cfg.set("signing", "key", "repo.rsa")
+          with open("etc/config.ini", "w") as f:
+              cfg.write(f)
           EOF
 
       - name: Build packages
