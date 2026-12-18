@@ -97,8 +97,11 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             python3.12 cbuild -W -t bulk-pkg 'git:master..+!\[ci skip\]'
           else
-            # Build all packages under user/ on push/manual run
-            python3.12 cbuild -W bulk-pkg user/*
+            pkgs=""
+            for d in user/*/; do
+              [ -f "${d}template.py" ] && pkgs="$pkgs ${d%/}"
+            done
+            python3.12 cbuild -W bulk-pkg $pkgs
           fi
 
       - name: Save cbuild cache
