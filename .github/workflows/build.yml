@@ -1,12 +1,22 @@
 name: Build packages
 
 on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'main/**'
+      - 'user/**'
   pull_request:
     branches:
       - master
     paths:
       - 'main/**'
       - 'user/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,24 +28,19 @@ env:
 
 jobs:
   build:
-    name: Build packages
+    name: Build packages (${{ matrix.arch }})
 
     strategy:
-        matrix:
-            runner: [ubuntu-24.04, ubuntu-24.04-arm]
-        fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+      fail-fast: false
 
     runs-on: ${{ matrix.runner }}
-    if: "!contains(github.event.pull_request.title, '[ci skip]') && !contains(github.event.pull_request.body, '[ci skip]')"
-
-    env:
-      update_check: |-
-        ${{
-          ( !contains(github.event.pull_request.title, '[update skip]')
-          && !contains(github.event.pull_request.body, '[update skip]') )
-          && '--update-check'
-          || ''
-        }}
+    if: "github.event_name != 'pull_request' || (!contains(github.event.pull_request.title, '[ci skip]') && !contains(github.event.pull_request.body, '[ci skip]'))"
 
     steps:
       - name: Checkout
@@ -60,17 +65,36 @@ jobs:
             ./cbuild_cache
             ./sources
           key: ${{ runner.os }}-${{ runner.arch }}-cbuild-ci-cache-${{ github.run_id }}
-          # checks prefix of cache stored below and grabs the one from the latest run_id that is
-          # always saved. we do this because things like source fetch / dependencies don't care
-          # about success.
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-cbuild-ci-cache
 
       - name: Set up cbuild configuration
         run: sh .ci/setup-cbuild.sh
 
-      - name: Build and test packages
-        run: python3.12 cbuild -W ${{ env.update_check }} -t bulk-pkg 'git:master..+!\[ci skip\]'
+      - name: Install signing key
+        if: github.event_name != 'pull_request'
+        env:
+          KEY_DATA: ${{ secrets.CBUILD_SIGNING_KEY }}
+          PUB_DATA: ${{ secrets.CBUILD_SIGNING_PUB }}
+        run: |
+          mkdir -p etc/keys
+          printf '%s\n' "$KEY_DATA" > etc/keys/repo.rsa
+          printf '%s\n' "$PUB_DATA" > etc/keys/repo.rsa.pub
+          chmod 600 etc/keys/repo.rsa
+          cat >> etc/config.ini <<EOF
+
+          [signing]
+          key = repo.rsa
+          EOF
+
+      - name: Build packages
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3.12 cbuild -W -t bulk-pkg 'git:master..+!\[ci skip\]'
+          else
+            # Build all packages under user/ on push/manual run
+            python3.12 cbuild -W bulk-pkg user/*
+          fi
 
       - name: Save cbuild cache
         uses: actions/cache/save@v5
@@ -80,3 +104,45 @@ jobs:
             ./cbuild_cache
             ./sources
           key: ${{ runner.os }}-${{ runner.arch }}-cbuild-ci-cache-${{ github.run_id }}
+
+      - name: Upload built repo artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-repo-${{ matrix.arch }}
+          path: |
+            packages/user/${{ matrix.arch }}/*.apk
+            packages/user/${{ matrix.arch }}/APKINDEX.tar.gz
+
+  publish:
+    name: Publish to gh-pages
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: repo
+
+      - name: Prepare gh-pages directory
+        env:
+          PUB_DATA: ${{ secrets.CBUILD_SIGNING_PUB }}
+        run: |
+          mkdir -p gh-pages
+          touch gh-pages/.nojekyll
+          for arch in x86_64 aarch64; do
+            if [ -d "repo/apk-repo-$arch" ]; then
+              mkdir -p "gh-pages/$arch"
+              cp -r "repo/apk-repo-$arch/"* "gh-pages/$arch/"
+            fi
+          done
+          printf '%s\n' "$PUB_DATA" > gh-pages/repo.rsa.pub
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./gh-pages
+          publish_branch: gh-pages
+          force_orphan: true
